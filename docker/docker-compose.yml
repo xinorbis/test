@@ -1,0 +1,46 @@
+services:
+  composer:
+    container_name: combo_composer
+    image: composer:latest
+    command: "composer install --ignore-platform-reqs"
+    working_dir: /var/www
+    restart: "no"
+    volumes:
+      - ../:/var/www
+    links:
+      - php
+
+  web:
+     container_name: combo_web
+     image: nginx:latest
+     working_dir: /var/www/html
+     ports:
+       - "80:80"
+     volumes:
+       - ../:/var/www/html
+       - ./logs/nginx:/var/log/nginx
+       - ./images/nginx/default.conf:/etc/nginx/conf.d/default.conf
+       - ./images/nginx/nginx.conf:/etc/nginx/nginx.conf
+     links:
+       - php
+
+  php:
+    container_name: combo_php
+    build:
+      context: ./images/php
+    volumes:
+      - ../:/var/www/html
+    ports:
+      - "9000:9000"
+
+  db:
+    container_name: combo_mysql
+    image: mysql:latest
+    restart: always
+    environment:
+      - MYSQL_DATABASE=${DB}
+      - MYSQL_USER=${DB_USER}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+    ports:
+      - "3306:3306"
